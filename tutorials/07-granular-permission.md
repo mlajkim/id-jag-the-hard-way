@@ -34,8 +34,6 @@ The token has audience `api` and scope `api:role.docs-getter`. This API accepts 
 
 ## Create a learner identity
 
-The learner certificate uses `spiffe://human/sa/idjag-learner` as its only URI SAN. This requires `zts-svccert` 1.12.53 or later in the CLI pod. [Check or update the workshop CLI](../tools/README.md#service-certificates)
-
 Use the identity and certificate helper scripts to create a learner identity, `human.idjag-learner`:
 
 ```sh
