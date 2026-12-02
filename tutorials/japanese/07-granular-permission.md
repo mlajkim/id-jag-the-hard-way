@@ -38,6 +38,8 @@
 
 ## 演習用 ID を作成する
 
+演習用の証明書では、URI SAN は `spiffe://human/sa/idjag-learner` の 1 つだけです。CLI Pod の `zts-svccert` は 1.12.53 以降が必要です。[CLI の確認・更新手順](../../tools/README.md#service-certificates)
+
 ID と証明書の作成用スクリプトで `human.idjag-learner` を作成します。公開鍵を登録し、対応する秘密鍵を持つサービス ID の X.509 証明書を ZTS から取得します。この証明書は次のトークン要求でリクエスト元を示すために使います：
 
 ```sh

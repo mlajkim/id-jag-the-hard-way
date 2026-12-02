@@ -38,6 +38,8 @@
 
 ## 실습용 ID 생성
 
+실습용 인증서의 URI SAN은 `spiffe://human/sa/idjag-learner` 하나입니다. CLI 파드에 `zts-svccert` 1.12.53 이상이 필요합니다. [CLI 버전 확인 및 업데이트 방법](../../tools/README.md#service-certificates)
+
 실습용 ID 및 인증서 생성 스크립트로 `human.idjag-learner`를 만듭니다:
 
 ```sh

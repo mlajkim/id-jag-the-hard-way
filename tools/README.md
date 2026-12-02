@@ -30,6 +30,51 @@ Without `--core`, the renderer also includes the archived architecture diagrams.
 
 ## Scripts
 
+### Service certificates
+
+`athenz/fetch-cert.sh` requests one URI SAN, `spiffe://<domain>/sa/<service>`. The service DNS name and the instance ID are DNS SANs. The workshop provider `sys.auth.zts` authorizes the default suffix `zts.athenz.cloud`. If you pass `--dns-domain`, the provider must also authorize that suffix for instance IDs.
+
+Check that the CLI pod recognizes the flag before requesting a certificate.
+
+```sh
+kubectl -n athenz exec deploy/athenz-cli -- zts-svccert -spiffe-svid -version
+```
+
+```sh
+# Example from the 1.12.53 release
+# zts-svccert 1.12.53 2026-12-02T03:19:21
+```
+
+If the CLI reports `flag provided but not defined: -spiffe-svid`, update the CLI pod in the tutorial's default kind cluster. This image takes `zts-svccert` from the upstream 1.12.53 release and keeps the other workshop CLI tools.
+
+```sh
+docker build -t idthw/athenz-cli:spiffe-svid-1.12.53 - <<'DOCKERFILE' &&
+FROM athenz/athenz-cli-util:1.12.53 AS svid
+FROM ghcr.io/ctyano/athenz-cli:v1.12.52
+COPY --from=svid /usr/bin/zts-svccert /usr/bin/zts-svccert
+DOCKERFILE
+kind load docker-image idthw/athenz-cli:spiffe-svid-1.12.53 &&
+kubectl -n athenz set image deployment/athenz-cli athenz-cli=idthw/athenz-cli:spiffe-svid-1.12.53 &&
+kubectl -n athenz rollout status deployment/athenz-cli
+```
+
+```sh
+# Expected final line
+# deployment "athenz-cli" successfully rolled out
+```
+
+After fetching the chapter 7 learner certificate, inspect its SANs from the repository root.
+
+```sh
+openssl x509 -in ./keys/idjag-learner.crt -noout -ext subjectAltName
+```
+
+```sh
+# Expected SANs (the instance ID varies)
+# X509v3 Subject Alternative Name:
+#     DNS:idjag-learner.human.zts.athenz.cloud, DNS:<instance-id>.instanceid.athenz.zts.athenz.cloud, URI:spiffe://human/sa/idjag-learner
+```
+
 ### `keep-k8s-port-forward.sh`
 
 Keeps all service ports forwarded from Kubernetes to `localhost`. Run this once in a dedicated terminal while following the tutorials.
